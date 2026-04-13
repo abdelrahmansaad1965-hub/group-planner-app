@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Group Planner</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; background: navy; color: white; padding: 20px; }
+        .card { background: white; color: black; max-width: 500px; margin: 50px auto; padding: 30px; border-radius: 10px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background: navy; color: white; padding: 10px; margin: 5px; border: none; cursor: pointer; border-radius: 5px; }
+        .green { background: green; }
+        .orange { background: orange; color: black; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>📅 Group Planner</h1>
+    
+    <div id="loginBox">
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="doLogin()">Login</button>
+        <button class="green" onclick="showBox('signupBox')">Sign Up</button>
+        <button class="orange" onclick="showBox('forgotBox')">Forgot Password</button>
+    </div>
+    
+    <div id="signupBox" class="hidden">
+        <input type="email" id="signupEmail" placeholder="Email">
+        <input type="password" id="signupPassword" placeholder="Password">
+        <button class="green" onclick="doSignup()">Create</button>
+        <button onclick="showBox('loginBox')">Back</button>
+    </div>
+    
+    <div id="forgotBox" class="hidden">
+        <input type="email" id="resetEmail" placeholder="Your Email">
+        <button class="orange" onclick="doReset()">Send</button>
+        <button onclick="showBox('loginBox')">Back</button>
+    </div>
+    
+    <div id="msg" style="margin-top:10px;"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabase = window.supabase.createClient(
+    'https://gwwavfihsogjkivobmxm.supabase.co',
+    'sb_publishable_pqLF6JbP-ySWWg9GNcDIjg_fjTnjL13'
+);
+
+function showBox(boxId) {
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('signupBox').classList.add('hidden');
+    document.getElementById('forgotBox').classList.add('hidden');
+    document.getElementById(boxId).classList.remove('hidden');
+}
+
+function showMessage(msg, isError) {
+    const d = document.getElementById('msg');
+    d.innerHTML = msg;
+    d.style.background = isError ? '#f8d7da' : '#d4edda';
+    d.style.color = isError ? 'red' : 'green';
+    d.style.padding = '10px';
+    d.style.borderRadius = '5px';
+    setTimeout(() => d.innerHTML = '', 3000);
+}
+
+async function doLogin() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) showMessage(error.message, true);
+    else { showMessage('✅ Welcome!', false); setTimeout(() => alert('Logged in! Full app coming'), 1000); }
+}
+
+async function doSignup() {
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    if (password.length < 6) { showMessage('Password too short', true); return; }
+    const { error } = await supabase.auth.signUp({ email, password });
+    if (error) showMessage(error.message, true);
+    else { showMessage('✅ Account created! Login now', false); showBox('loginBox'); }
+}
+
+async function doReset() {
+    const email = document.getElementById('resetEmail').value;
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) showMessage(error.message, true);
+    else showMessage('✅ Email sent! Check spam', false);
+}
+</script>
+</body>
+</html>
